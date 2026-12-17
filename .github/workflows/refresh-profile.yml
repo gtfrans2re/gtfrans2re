@@ -2,8 +2,13 @@ name: Refresh Robotics Profile Telemetry
 
 on:
   schedule:
-    - cron: "0 6 * * *" # Runs daily at 06:00 UTC
+    - cron: "0 6 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/**"
+      - ".github/workflows/refresh-profile.yml"
 
 permissions:
   contents: write
@@ -19,17 +24,24 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate Occupancy Grid & Telemetry Header
+      - name: Generate 3D Occupancy Grid & Telemetry Header
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }}
           GITHUB_USERNAME: gtfrans2re
         run: python tools/generate_profile.py
 
+      - name: Generate Contribution Snake (inspired by AnnaVi11arrea1)
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: gtfrans2re
+          outputs: |
+            assets/snake-dark.svg?palette=github-dark
+
       - name: Commit updated SVGs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add assets/
-          git diff --staged --quiet || git commit -m "chore: refresh 3D occupancy grid telemetry"
+          git diff --staged --quiet || git commit -m "chore: refresh robotics telemetry & snake"
           git push
