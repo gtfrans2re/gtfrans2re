@@ -1,12 +1,14 @@
+<p align="center">
+  <img src="assets/banner.jpg" alt="Robotics & Physical AI Sketchbook Banner" width="100%" />
+</p>
+
 ## 🤖 Francois Gonothi Toure (`gtfrans2re`)
 
 Hello! 👋 I'm **Gonothi**, a Robotics & Physical AI engineer, researcher, and open-source contributor based in **Montreal, Canada** 🇨🇦 (English / Français).
 
-I like building autonomous systems that actually survive the real world—from low-level embedded C++/UART interfaces and 5.5W edge-AI robots to 3D perception, closed-loop VLAs, and parallel GPU reinforcement learning. Most of my work sits at the **Sim2Real / lab-to-field deployment gap**: getting vision, tracking, and control models to run reliably under real hardware, latency, and power constraints.
+I build autonomous systems that survive the real world—from low-level embedded C++/UART interfaces and 5.5W edge-AI robots to 3D perception, closed-loop VLAs, and parallel GPU reinforcement learning. Most of my work targets the **Sim2Real / lab-to-field deployment gap**: getting vision, tracking, and control models to run reliably under real hardware, latency, and power constraints.
 
 I hold an **M.Sc. in Computer Science (AI, Distinction)** from UQAM and a **B.Sc. (Hons) in Electronics (Robotics)** from Sharda University, with first-authored papers in **IEEE TAFE, NEWCAS, and AICAS (2026)** and open-source contributions to **ROS 2, Open-RMF, PerceptionMetrics, Fedora, and RamaLama**.
-
-💡 **Current obsession:** Closing the loop between perception, language, and action on resource-constrained hardware—combining ROS 2, stereo depth/LiDAR fusion, quantization (NCNN/ARM NEON), and scalable RL (MuJoCo / Brax-JAX).
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/gtfrans2re/)
 [![Google Scholar](https://img.shields.io/badge/Google_Scholar-4285F4?style=flat&logo=googlescholar&logoColor=white)](https://scholar.google.com/citations?user=nx31zVIAAAAJ&hl=en)
@@ -15,29 +17,24 @@ I hold an **M.Sc. in Computer Science (AI, Distinction)** from UQAM and a **B.Sc
 [![Fedora](https://img.shields.io/badge/Fedora_Forge-51A2DA?style=flat&logo=fedora&logoColor=white)](https://forge.fedoraproject.org/gtfrans2re/)
 [![LeetCode](https://img.shields.io/badge/LeetCode-FFA116?style=flat&logo=leetcode&logoColor=black)](https://leetcode.com/u/gtfrans2re/)
 
-**Languages:**
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
-![C++](https://img.shields.io/badge/C%2B%2B-00599C?style=flat&logo=cplusplus&logoColor=white)
-![C](https://img.shields.io/badge/C-A8B9CC?style=flat&logo=c&logoColor=black)
-![Rust](https://img.shields.io/badge/Rust-000000?style=flat&logo=rust&logoColor=white)
-![Bash](https://img.shields.io/badge/Shell-121011?style=flat&logo=gnubash&logoColor=white)
-![LaTeX](https://img.shields.io/badge/LaTeX-008080?style=flat&logo=latex&logoColor=white)
+---
 
-**Robotics, ML & Edge Stack:**
-![ROS 2](https://img.shields.io/badge/ROS_2-22314E?style=flat&logo=ros&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat&logo=pytorch&logoColor=white)
-![JAX](https://img.shields.io/badge/JAX_/_Brax-A855F7?style=flat)
-![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=flat&logo=opencv&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
-![Linux](https://img.shields.io/badge/Fedora_Linux-51A2DA?style=flat&logo=fedora&logoColor=white)
+### 🎞️ Systems in Motion
+
+<p align="center">
+  <img src="assets/fig1-perception-swarm.svg" width="32%" alt="LiDAR and Kalman Tracking" />
+  <img src="assets/fig2-vla-loop.svg" width="32%" alt="Closed-Loop 5-DOF VLA" />
+  <img src="assets/fig3-humanoid-rl.svg" width="32%" alt="Humanoid RL Benchmarks" />
+</p>
 
 ---
 
-### 🧭 About Me
-- 🤖 **Building & shipping:** Edge-AI mobile robots, 3D perception nodes, 30 Hz active-vision trackers, and local 5-DOF VLA agents.
-- ⚡ **Hardware-aware ML:** Quantizing and profiling vision models (FP16/INT8 via NCNN on ARM NEON) to run real-time on Raspberry Pi 4B without cloud GPUs.
-- 🌍 **Open-source contributor:** [ROS 2 & Open-RMF](https://github.com/search?q=org%3Aros2+org%3Aopen-rmf+author%3Agtfrans2re&type=pullrequests), [PerceptionMetrics](https://github.com/search?q=repo%3AJdeRobot%2FPerceptionMetrics+author%3Agtfrans2re&type=pullrequests), [Fedora Project](https://forge.fedoraproject.org/gtfrans2re?tab=activity), and [RamaLama](https://github.com/search?q=repo%3Acontainers%2Framalama+author%3Agtfrans2re&type=pullrequests).
-- 🏆 **2026 Highlights:** ROSCon Global Diversity Scholar (Open Robotics / AMD / Locus), Mila Montreal Robotics Summer School, IEEE CASS AICAS Travel Grant.
+### 🧠 Physical AI & Robotics Stack
+
+- **ML & Physical AI:** `PyTorch` · `JAX` · `TensorFlow` · `VLA` · `VLM` · `Multimodal AI` · `RL (PPO, SAC)` · `Imitation Learning` · `Sim2Real` · `RAG` · `STT & TTS`
+- **Perception & Edge AI:** `2D/3D Object Detection` · `Tracking (Kalman, Hungarian)` · `Instance Segmentation` · `Stereo Depth` · `Camera Geometry & Calibration` · `YOLO` · `OpenCV` · `MediaPipe` · `NCNN` · `ARM NEON (FP16/INT8)` · `Raspberry Pi` · `Arduino`
+- **Robotics & Simulation:** `ROS 2 (Jazzy)` · `Nav2` · `SLAM` · `Trajectory Optimization` · `LiDAR-RGB Fusion` · `MuJoCo` · `Brax` · `Isaac Sim` · `Gazebo` · `PyBullet` · `ARGoS`
+- **Languages & Infra:** `Python` · `C++ (C++17)` · `C` · `Rust` · `Linux (Fedora/Ubuntu)` · `Shell` · `Git` · `Docker` · `CI/CD` · `ZeroMQ` · `REST APIs` · `SQLite` · `UART` · `Ray` · `Kafka` · `Spark` · `MLflow` · `Airflow` · `GCP` · `AWS`
 
 ---
 
@@ -66,4 +63,4 @@ I hold an **M.Sc. in Computer Science (AI, Distinction)** from UQAM and a **B.Sc
 
 ### 📈 Stats
 ![Top Langs](https://github-readme-stats.vercel.app/api/top-langs/?username=gtfrans2re&layout=compact&theme=transparent)
-![GitHub Stats](https://github-readme-stats.vercel.app/api?username=gtfrans2re&show_icons=true&theme=transparent)
+![GitHub Stats](https://github-readme-stats.vercel.app/api/github-readme-stats/?username=gtfrans2re&show_icons=true&theme=transparent)
