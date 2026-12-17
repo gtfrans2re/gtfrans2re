@@ -1,3 +1,4 @@
+from xml.sax.saxutils import escape
 import datetime
 import json
 import os
