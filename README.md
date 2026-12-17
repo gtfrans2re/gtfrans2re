@@ -103,6 +103,8 @@ open_to: [Robotics / Physical AI Engineer, Perception / Tracking Engineer, AI Re
 
 <div align="center">
   <img src="assets/occupancy_grid.svg" alt="52-Week 3D Contribution Occupancy Grid" width="100%" />
+  <br />
+  <img src="assets/snake-dark.svg" alt="Contribution Path Planner Snake" width="100%" />
 </div>
 
 <div align="center">
