@@ -1,9 +1,9 @@
-from xml.sax.saxutils import escape
 import datetime
 import json
 import os
 import urllib.request
 import xml.etree.ElementTree as ET
+from xml.sax.saxutils import escape
 
 USERNAME = os.getenv("GITHUB_USERNAME", "gtfrans2re")
 TOKEN = os.getenv("PROFILE_TOKEN") or os.getenv("GITHUB_TOKEN")
@@ -136,6 +136,8 @@ def render_occupancy_grid(weeks, total_contribs, total_stars, total_repos):
 
 
 def render_header(total_contribs, total_stars, total_repos):
+    tag_text = escape("[ros2_node: gtfrans2re] // MONTREAL, QC · EDGE AI & PHYSICAL AI")
+    sub_text = escape("Robotics & Physical AI Engineer · M.Sc. CS (AI, Distinction) · 4x IEEE 2026 Author")
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 135" width="900" height="135">
   <style>
@@ -150,9 +152,9 @@ def render_header(total_contribs, total_stars, total_repos):
     @keyframes bob {{ 0%, 100% {{ transform: translateY(0px); }} 50% {{ transform: translateY(-3px); }} }}
   </style>
   <rect class="bg" x="1" y="1" width="898" height="133" rx="10"/>
-  <text class="tag" x="24" y="30"><tspan class="ok">[INFO]</tspan> [ros2_node: gtfrans2re] // MONTREAL, QC · EDGE AI & PHYSICAL AI</text>
+  <text class="tag" x="24" y="30"><tspan class="ok">[INFO]</tspan> {tag_text}</text>
   <text class="title" x="24" y="66">Francois Gonothi Toure</text>
-  <text class="sub" x="24" y="92">Robotics & Physical AI Engineer · M.Sc. CS (AI, Distinction) · 4x IEEE 2026 Author</text>
+  <text class="sub" x="24" y="92">{sub_text}</text>
   <text class="tag" x="24" y="116">STATUS: <tspan class="ok">ONLINE</tspan> | 1Y_CONTRIBS: {total_contribs} | REPOS: {total_repos} | STARS: {total_stars}</text>
 
   <g transform="translate(785, 36)">
@@ -185,7 +187,6 @@ def main():
     grid_svg = render_occupancy_grid(cal["weeks"], total_contribs, total_stars, total_repos)
     header_svg = render_header(total_contribs, total_stars, total_repos)
 
-    # Validate XML before writing
     ET.fromstring(grid_svg)
     ET.fromstring(header_svg)
 
