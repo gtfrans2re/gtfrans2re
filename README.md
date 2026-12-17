@@ -1,9 +1,6 @@
 <div align="center">
 
-# 🤖 Francois Gonothi Toure (`gtfrans2re`)
-
-**Robotics & Physical AI Engineer · Edge AI · ROS 2 · 3D Perception · RL · VLAs**  
-*I build autonomous systems that survive the real world — not just the simulator.*
+<img src="assets/header.svg" alt="ROS 2 Telemetry Console Header" width="100%" />
 
 <p>
   <img src="https://img.shields.io/badge/IEEE_2026-4_Papers-00629B?style=flat-square" alt="4 IEEE Papers" />
@@ -83,7 +80,7 @@ open_to: [Robotics / Physical AI Engineer, Perception / Tracking Engineer, AI Re
 | :--- | :--- | :--- |
 | **IEEE AICAS 2026** | [Embedded AI Architecture Evaluation for in-Barn Real-Time Mastitis Detection at the Edge](https://doi.org/10.1109/AICAS69579.2026.11761722) | Leakage-free Leave-One-Cow-Out (LOCO) validation (**85.7% sensitivity**) + PPO navigation (**0.84 SPL, 92% success**) |
 | **IEEE NEWCAS 2026** | [Cowbot: An Energy-Efficient Edge AI Robotic System for Real-Time Dairy Health Monitoring](https://doi.org/10.1109/NewCAS64543.2026.11674023) | FP32/FP16/INT8 quantization benchmarks on RPi 4B via NCNN (**38–45 ms, 92.4% mAP@50, 5.5W, 4.4h runtime**) |
-| **IEEE TAFE 2026** *(Journal)* | [Farm-Scale Autonomous Welfare Monitoring: A Systematic Review of Robotics and Multimodal AI](https://doi.org/10.1109/TAFE.2026.3687491) | PRISMA review (942 → 33 studies, Cohen's $\kappa \approx 0.64$); quantified **66.7% sim-only gap** & proposed **LOFO** protocol |
+| **IEEE TAFE 2026** *(Journal)* | [Farm-Scale Autonomous Welfare Monitoring: A Systematic Review of Robotics and Multimodal AI](https://doi.org/10.1109/TAFE.2026.3687491) | PRISMA review (942 → 33 studies, Cohen's κ ≈ 0.64); quantified **66.7% sim-only gap** & proposed **LOFO** protocol |
 | **IEEE AAIAC 2026** *[In press]* | [Toumöla: AI-based Medicinal Plant Solution using RAG & Computer Vision](https://github.com/Tumola-AI/Tumola-AI) | Hybrid EfficientNet-B3 (**96.0% acc**) + grounded RAG with abstention fail-safe (**0.912 Faithfulness, 0.94 Safety**) |
 | **M.Sc. Thesis (UQAM)** | [Autonomous Robotic System with Semantic Perception for Clinical Mastitis Detection](https://archipel.uqam.ca/20365/) | Accepted with **Distinction** · End-to-end embodied AI, ROS 2 Jazzy, semantic SLAM & clinical validation |
 
@@ -102,11 +99,10 @@ open_to: [Robotics / Physical AI Engineer, Perception / Tracking Engineer, AI Re
 
 ---
 
-### 📈 Stats
+### 🗺️ Live 3D Contribution Occupancy Grid
 
 <div align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=gtfrans2re&show_icons=true&count_private=true&theme=transparent&hide_border=true&title_color=58A6FF&icon_color=58A6FF" height="165" alt="GitHub Stats" />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=gtfrans2re&layout=compact&theme=transparent&hide_border=true&title_color=58A6FF" height="165" alt="Top Languages" />
+  <img src="assets/occupancy_grid.svg" alt="52-Week 3D Contribution Occupancy Grid" width="100%" />
 </div>
 
 <div align="center">
