@@ -2,6 +2,7 @@ import datetime
 import json
 import os
 import urllib.request
+import xml.etree.ElementTree as ET
 
 USERNAME = os.getenv("GITHUB_USERNAME", "gtfrans2re")
 TOKEN = os.getenv("PROFILE_TOKEN") or os.getenv("GITHUB_TOKEN")
@@ -28,6 +29,7 @@ query($login: String!) {
 }
 """
 
+
 def fetch_github_data():
     if not TOKEN:
         raise RuntimeError("Missing GITHUB_TOKEN or PROFILE_TOKEN environment variable.")
@@ -46,8 +48,8 @@ def fetch_github_data():
         raise RuntimeError(payload["errors"])
     return payload["data"]["user"]
 
+
 def voxel_colors(count):
-    # RViz2 / LiDAR intensity palette: (top, left, right)
     if count == 0:
         return ("#161b22", "#11161d", "#0d1117")
     if count <= 2:
@@ -58,10 +60,11 @@ def voxel_colors(count):
         return ("#26a641", "#1e8534", "#166627")
     return ("#39d353", "#2ea043", "#238636")
 
+
 def render_occupancy_grid(weeks, total_contribs, total_stars, total_repos):
     width, height = 900, 340
-    ox, oy = 450, 58          # isometric origin
-    dx, dy = 7.4, 3.7         # isometric tile half-width / half-height
+    ox, oy = 450, 58
+    dx, dy = 7.4, 3.7
 
     polys = []
     max_c = max(
@@ -69,7 +72,6 @@ def render_occupancy_grid(weeks, total_contribs, total_stars, total_repos):
         default=1,
     )
 
-    # Render back-to-front for proper painter's algorithm occlusion
     for wi, week in enumerate(weeks[-52:]):
         for di, day in enumerate(week["contributionDays"]):
             c = day["contributionCount"]
@@ -79,13 +81,11 @@ def render_occupancy_grid(weeks, total_contribs, total_stars, total_repos):
 
             top_c, left_c, right_c = voxel_colors(c)
 
-            # Top diamond face (shifted up by h)
             t0 = (cx, cy - h)
             t1 = (cx + dx, cy + dy - h)
             t2 = (cx, cy + 2 * dy - h)
             t3 = (cx - dx, cy + dy - h)
 
-            # Base points
             b1 = (cx + dx, cy + dy)
             b2 = (cx, cy + 2 * dy)
             b3 = (cx - dx, cy + dy)
@@ -96,28 +96,26 @@ def render_occupancy_grid(weeks, total_contribs, total_stars, total_repos):
             polys.append(f'<polygon points="{fmt([t0, t1, t2, t3])}" fill="{top_c}" stroke="#0d1117" stroke-width="0.4"/>')
 
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="100%">
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">
   <style>
     .bg {{ fill: #0d1117; stroke: #30363d; stroke-width: 1.5; }}
-    .hud {{ font-family: 'Fira Code', ui-monospace, monospace; font-size: 11px; fill: #8b949e; }}
+    .hud {{ font-family: monospace; font-size: 11px; fill: #8b949e; }}
     .accent {{ fill: #58a6ff; font-weight: 600; }}
     .green {{ fill: #39d353; font-weight: 600; }}
     .pulse {{ animation: blink 2.2s ease-in-out infinite; }}
     @keyframes blink {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.25; }} }}
   </style>
-  <rect class="bg" x="1" y="1" width="{width-2}" height="{height-2}" rx="10"/>
+  <rect class="bg" x="1" y="1" width="{width - 2}" height="{height - 2}" rx="10"/>
 
-  <!-- Header Telemetry -->
   <circle cx="22" cy="22" r="4.5" fill="#39d353" class="pulse"/>
   <text class="hud" x="34" y="26">
-    <tspan class="accent">/gtfrans2re/occupancy_grid_3d</tspan>  //  52-WEEK CONTRIBUTION VOXEL MAP (RVIZ2_STYLE)
+    <tspan class="accent">/gtfrans2re/occupancy_grid_3d</tspan> // 52-WEEK CONTRIBUTION VOXEL MAP (RVIZ2_STYLE)
   </text>
-  <text class="hud" x="{width-22}" y="26" text-anchor="end">FRAME: base_link</text>
+  <text class="hud" x="{width - 22}" y="26" text-anchor="end">FRAME: base_link</text>
 
-  <!-- Isometric Voxels -->
   <g>{''.join(polys)}</g>
 
-  <!-- Coordinate Frame Gizmo -->
   <g transform="translate(36, 275)">
     <line x1="0" y1="0" x2="22" y2="-11" stroke="#f85149" stroke-width="2"/>
     <line x1="0" y1="0" x2="-22" y2="-11" stroke="#3fb950" stroke-width="2"/>
@@ -127,23 +125,23 @@ def render_occupancy_grid(weeks, total_contribs, total_stars, total_repos):
     <text class="hud" x="-3" y="-28" fill="#58a6ff">Z</text>
   </g>
 
-  <!-- Footer HUD -->
-  <line x1="18" y1="304" x2="{width-18}" y2="304" stroke="#21262d" stroke-width="1"/>
+  <line x1="18" y1="304" x2="{width - 18}" y2="304" stroke="#21262d" stroke-width="1"/>
   <text class="hud" x="22" y="324">
-    CONTRIBUTIONS (1Y): <tspan class="green">{total_contribs}</tspan>   |   REPOS: <tspan class="accent">{total_repos}</tspan>   |   STARS: <tspan class="accent">{total_stars}</tspan>
+    CONTRIBUTIONS (1Y): <tspan class="green">{total_contribs}</tspan> | REPOS: <tspan class="accent">{total_repos}</tspan> | STARS: <tspan class="accent">{total_stars}</tspan>
   </text>
-  <text class="hud" x="{width-22}" y="324" text-anchor="end">SYNC: {now}</text>
+  <text class="hud" x="{width - 22}" y="324" text-anchor="end">SYNC: {now}</text>
 </svg>
 """
-    return svg
+
 
 def render_header(total_contribs, total_stars, total_repos):
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 135" width="100%">
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 135" width="900" height="135">
   <style>
     .bg {{ fill: #0d1117; stroke: #30363d; stroke-width: 1.5; }}
-    .title {{ font-family: 'Fira Code', ui-monospace, monospace; font-size: 22px; font-weight: 700; fill: #f0f6fc; }}
-    .sub {{ font-family: 'Fira Code', ui-monospace, monospace; font-size: 12px; fill: #8b949e; }}
-    .tag {{ font-family: 'Fira Code', ui-monospace, monospace; font-size: 11px; fill: #58a6ff; }}
+    .title {{ font-family: monospace; font-size: 22px; font-weight: 700; fill: #f0f6fc; }}
+    .sub {{ font-family: monospace; font-size: 12px; fill: #8b949e; }}
+    .tag {{ font-family: monospace; font-size: 11px; fill: #58a6ff; }}
     .ok {{ fill: #39d353; }}
     .scan {{ animation: pulse 1.8s ease-in-out infinite; }}
     .rover {{ animation: bob 2.4s ease-in-out infinite; }}
@@ -151,31 +149,29 @@ def render_header(total_contribs, total_stars, total_repos):
     @keyframes bob {{ 0%, 100% {{ transform: translateY(0px); }} 50% {{ transform: translateY(-3px); }} }}
   </style>
   <rect class="bg" x="1" y="1" width="898" height="133" rx="10"/>
-  <text class="tag" x="24" y="30"><tspan class="ok">[INFO]</tspan> [ros2_node: gtfrans2re]  //  MONTREAL, QC  ·  EDGE AI & PHYSICAL AI</text>
+  <text class="tag" x="24" y="30"><tspan class="ok">[INFO]</tspan> [ros2_node: gtfrans2re] // MONTREAL, QC · EDGE AI & PHYSICAL AI</text>
   <text class="title" x="24" y="66">Francois Gonothi Toure</text>
-  <text class="sub" x="24" y="92">Robotics & Physical AI Engineer  ·  M.Sc. CS (AI, Distinction)  ·  4x IEEE 2026 Author</text>
-  <text class="tag" x="24" y="116">STATUS: <tspan class="ok">ONLINE</tspan>  |  1Y_CONTRIBS: {total_contribs}  |  REPOS: {total_repos}  |  STARS: {total_stars}</text>
+  <text class="sub" x="24" y="92">Robotics & Physical AI Engineer · M.Sc. CS (AI, Distinction) · 4x IEEE 2026 Author</text>
+  <text class="tag" x="24" y="116">STATUS: <tspan class="ok">ONLINE</tspan> | 1Y_CONTRIBS: {total_contribs} | REPOS: {total_repos} | STARS: {total_stars}</text>
 
-  <!-- Pixel-Art LiDAR Rover Buddy -->
-  <g class="rover" transform="translate(780, 32)">
-    <!-- LiDAR Dome -->
-    <rect x="26" y="4" width="24" height="10" rx="2" fill="#30363d"/>
-    <rect x="30" y="7" width="16" height="4" fill="#39d353" class="scan"/>
-    <rect x="35" y="14" width="6" height="6" fill="#484f58"/>
-    <!-- Chassis -->
-    <rect x="10" y="20" width="56" height="26" rx="4" fill="#1f6feb"/>
-    <!-- Visor / Eyes -->
-    <rect x="18" y="26" width="40" height="12" rx="2" fill="#0d1117"/>
-    <rect x="24" y="29" width="8" height="6" rx="1" fill="#58a6ff"/>
-    <rect x="44" y="29" width="8" height="6" rx="1" fill="#58a6ff"/>
-    <!-- Wheels -->
-    <rect x="6" y="44" width="16" height="12" rx="3" fill="#8b949e"/>
-    <rect x="54" y="44" width="16" height="12" rx="3" fill="#8b949e"/>
-    <rect x="10" y="48" width="8" height="4" fill="#0d1117"/>
-    <rect x="58" y="48" width="8" height="4" fill="#0d1117"/>
+  <g transform="translate(785, 36)">
+    <g class="rover">
+      <rect x="26" y="4" width="24" height="10" rx="2" fill="#30363d"/>
+      <rect x="30" y="7" width="16" height="4" fill="#39d353" class="scan"/>
+      <rect x="35" y="14" width="6" height="6" fill="#484f58"/>
+      <rect x="10" y="20" width="56" height="26" rx="4" fill="#1f6feb"/>
+      <rect x="18" y="26" width="40" height="12" rx="2" fill="#0d1117"/>
+      <rect x="24" y="29" width="8" height="6" rx="1" fill="#58a6ff"/>
+      <rect x="44" y="29" width="8" height="6" rx="1" fill="#58a6ff"/>
+      <rect x="6" y="44" width="16" height="12" rx="3" fill="#8b949e"/>
+      <rect x="54" y="44" width="16" height="12" rx="3" fill="#8b949e"/>
+      <rect x="10" y="48" width="8" height="4" fill="#0d1117"/>
+      <rect x="58" y="48" width="8" height="4" fill="#0d1117"/>
+    </g>
   </g>
 </svg>
 """
+
 
 def main():
     os.makedirs("assets", exist_ok=True)
@@ -185,10 +181,18 @@ def main():
     total_repos = user["repositories"]["totalCount"]
     total_stars = sum(n["stargazerCount"] for n in user["repositories"]["nodes"])
 
+    grid_svg = render_occupancy_grid(cal["weeks"], total_contribs, total_stars, total_repos)
+    header_svg = render_header(total_contribs, total_stars, total_repos)
+
+    # Validate XML before writing
+    ET.fromstring(grid_svg)
+    ET.fromstring(header_svg)
+
     with open("assets/occupancy_grid.svg", "w", encoding="utf-8") as f:
-        f.write(render_occupancy_grid(cal["weeks"], total_contribs, total_stars, total_repos))
+        f.write(grid_svg)
     with open("assets/header.svg", "w", encoding="utf-8") as f:
-        f.write(render_header(total_contribs, total_stars, total_repos))
+        f.write(header_svg)
+
 
 if __name__ == "__main__":
     main()
