@@ -40,10 +40,10 @@ role: AI & Machine Learning Engineer | Robotics & Physical AI R&D Engineer
 languages: [English, Français] # Bilingual
 licensure: [Class 5 Driver's License, OIQ CPI Applicant (In progress)]
 education:
-  - Ph.D. Computer Engineering — Polytechnique Montréal (Admitted, deferred start)
-  - Certificate, AI for Africa — Carnegie Mellon University Africa (Online, 5 hrs/week · 2027)
-  - M.Sc. Computer Science (AI, Distinction) — UQAM (2026)
-  - B.Sc. (Hons) Electronics (Robotics & Application · WES 4-yr equiv.) — Sharda University (2022)
+  - M.Sc. Computer Science (AI, Distinction) — UQAM (Apr 2024 – Sep 2026)
+  - B.Sc. (Hons) Electronics (Robotics & Application · WES 4-yr equiv. for OIQ) — Sharda University (Aug 2019 – Aug 2022)
+  - Certificate, English Language (Pre-Bachelor's Preparatory Semester) — Sharda University (Jan 2019 – Jun 2019)
+  - B.Sc. Physics (1 year completed prior to relocating for Electronics & Robotics) — Gamal Abdel Nasser University of Conakry (Oct 2017 – Jun 2018)
 focus:
   - Safety-Critical Autonomous Robotics (ROS 2, Nav2, SLAM, Sensor Fusion, Disturbance Control, CBFs)
   - Hardware-Aware Edge AI (NCNN, ARM NEON, FP16/INT8, 5.5W Systems on RPi & Jetson)
@@ -141,7 +141,7 @@ contact: "For inquiries or a complete CV, please reach out on LinkedIn ([linkedi
 **Open Source, Affiliations & Verified Credentials**
 - **Upstream Contributions:** [Open Robotics (ROS 2, Open-RMF, Gazebo)](https://github.com/search?q=org%3Aros2+org%3Aopen-rmf+author%3Agtfrans2re&type=pullrequests) · [Fedora Project](https://forge.fedoraproject.org/gtfrans2re?tab=activity) · [JdeRobot / PerceptionMetrics](https://github.com/search?q=repo%3AJdeRobot%2FPerceptionMetrics+author%3Agtfrans2re&type=pullrequests) · [Containers / RamaLama](https://github.com/search?q=repo%3Acontainers%2Framalama+author%3Agtfrans2re&type=pullrequests) · Former Google DSC Lead
 - **Affiliations:** IEEE · IEEE Circuits and Systems Society (CASS) · Open Source Robotics Alliance (OSRA) · Black in Robotics
-- **Verified Benchmarks & Key Certs:** PyTorch (99th %ile) · Reinforcement Learning (87th %ile) · LinkedIn Skill Assessments (Python, C++, Linux, ML, Git, GCP, Agile) · Calcul Québec (ML for Research; OpenMP, MPI, OpenACC, CUDA) · The Construct Robotics Institute
+- **Verified Benchmarks & Key Certs:** PyTorch (99th %ile) · Reinforcement Learning (87th %ile) · LinkedIn Skill Assessments (Python, C++, Linux, ML, Git, GCP, Agile) · Carnegie Mellon University Africa (Certificate in Artificial Intelligence for Africa) · Calcul Québec (ML for Research; OpenMP, MPI, OpenACC, CUDA) · The Construct Robotics Institute
 
 </details>
 
