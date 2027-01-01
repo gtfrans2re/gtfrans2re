@@ -1,20 +1,19 @@
 import datetime
 import json
 import os
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape
 
 USERNAME = os.getenv("GITHUB_USERNAME", "gtfrans2re")
-TOKEN = os.getenv("PROFILE_TOKEN") or os.getenv("GITHUB_TOKEN")
+PROFILE_TOKEN = os.getenv("PROFILE_TOKEN", "").strip()
+GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "").strip()
+TOKEN = PROFILE_TOKEN or GITHUB_TOKEN
 
-QUERY = """
+CALENDAR_QUERY = """
 query($login: String!) {
   user(login: $login) {
-    repositories(first: 100, ownerAffiliations: OWNER, isFork: false) {
-      totalCount
-      nodes { stargazerCount }
-    }
     contributionsCollection {
       contributionCalendar {
         totalContributions
@@ -30,24 +29,73 @@ query($login: String!) {
 }
 """
 
+REPOS_QUERY = """
+query($login: String!, $cursor: String) {
+  user(login: $login) {
+    repositories(first: 100, ownerAffiliations: OWNER, after: $cursor) {
+      totalCount
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+      nodes {
+        stargazerCount
+      }
+    }
+  }
+}
+"""
 
-def fetch_github_data():
+
+def graphql_request(query: str, variables: dict) -> dict:
     if not TOKEN:
         raise RuntimeError("Missing GITHUB_TOKEN or PROFILE_TOKEN environment variable.")
+
     req = urllib.request.Request(
         "https://api.github.com/graphql",
-        data=json.dumps({"query": QUERY, "variables": {"login": USERNAME}}).encode("utf-8"),
+        data=json.dumps({"query": query, "variables": variables}).encode("utf-8"),
         headers={
             "Authorization": f"Bearer {TOKEN}",
             "Content-Type": "application/json",
-            "User-Agent": "gtfrans2re-profile-bot",
+            "User-Agent": f"{USERNAME}-profile-bot",
         },
+        method="POST",
     )
-    with urllib.request.urlopen(req) as resp:
-        payload = json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"GitHub API HTTP {exc.code}: {err_body}") from exc
+
     if "errors" in payload:
-        raise RuntimeError(payload["errors"])
+        raise RuntimeError(f"GitHub GraphQL errors: {payload['errors']}")
     return payload["data"]["user"]
+
+
+def fetch_github_data():
+    cal_data = graphql_request(CALENDAR_QUERY, {"login": USERNAME})
+    calendar = cal_data["contributionsCollection"]["contributionCalendar"]
+
+    cursor = None
+    total_repos = 0
+    total_stars = 0
+
+    while True:
+        repo_data = graphql_request(
+            REPOS_QUERY,
+            {"login": USERNAME, "cursor": cursor},
+        )
+        repos = repo_data["repositories"]
+        total_repos = repos["totalCount"]
+        total_stars += sum(node["stargazerCount"] for node in repos["nodes"])
+
+        page_info = repos["pageInfo"]
+        if not page_info["hasNextPage"]:
+            break
+        cursor = page_info["endCursor"]
+
+    return calendar, total_repos, total_stars
 
 
 def voxel_colors(count):
@@ -92,9 +140,15 @@ def render_occupancy_grid(weeks, total_contribs, total_stars, total_repos):
             b3 = (cx - dx, cy + dy)
 
             fmt = lambda pts: " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-            polys.append(f'<polygon points="{fmt([t3, t2, b2, b3])}" fill="{left_c}" stroke="#0d1117" stroke-width="0.4"/>')
-            polys.append(f'<polygon points="{fmt([t2, t1, b1, b2])}" fill="{right_c}" stroke="#0d1117" stroke-width="0.4"/>')
-            polys.append(f'<polygon points="{fmt([t0, t1, t2, t3])}" fill="{top_c}" stroke="#0d1117" stroke-width="0.4"/>')
+            polys.append(
+                f'<polygon points="{fmt([t3, t2, b2, b3])}" fill="{left_c}" stroke="#0d1117" stroke-width="0.4"/>'
+            )
+            polys.append(
+                f'<polygon points="{fmt([t2, t1, b1, b2])}" fill="{right_c}" stroke="#0d1117" stroke-width="0.4"/>'
+            )
+            polys.append(
+                f'<polygon points="{fmt([t0, t1, t2, t3])}" fill="{top_c}" stroke="#0d1117" stroke-width="0.4"/>'
+            )
 
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     return f"""<?xml version="1.0" encoding="UTF-8"?>
@@ -111,7 +165,7 @@ def render_occupancy_grid(weeks, total_contribs, total_stars, total_repos):
 
   <circle cx="22" cy="22" r="4.5" fill="#39d353" class="pulse"/>
   <text class="hud" x="34" y="26">
-    <tspan class="accent">/gtfrans2re/occupancy_grid_3d</tspan> // 52-WEEK CONTRIBUTION VOXEL MAP (RVIZ2_STYLE)
+    <tspan class="accent">/{escape(USERNAME)}/occupancy_grid_3d</tspan> // 52-WEEK CONTRIBUTION VOXEL MAP (RVIZ2_STYLE)
   </text>
   <text class="hud" x="{width - 22}" y="26" text-anchor="end">FRAME: base_link</text>
 
@@ -136,8 +190,8 @@ def render_occupancy_grid(weeks, total_contribs, total_stars, total_repos):
 
 
 def render_header(total_contribs, total_stars, total_repos):
-    tag_text = escape("[ros2_node: gtfrans2re] // MONTREAL, QC · EDGE AI & PHYSICAL AI")
-    sub_text = escape("Robotics & Physical AI Engineer · M.Sc. CS (AI, Distinction) · 4x IEEE 2026 Author")
+    tag_text = escape(f"[ros2_node: {USERNAME}] // MONTREAL, QC · EDGE AI & PHYSICAL AI")
+    sub_text = escape("AI/ML & Physical AI Engineer · M.Sc. CS (AI, Distinction) · 4x IEEE 2026 Author")
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 135" width="900" height="135">
   <style>
@@ -178,11 +232,8 @@ def render_header(total_contribs, total_stars, total_repos):
 
 def main():
     os.makedirs("assets", exist_ok=True)
-    user = fetch_github_data()
-    cal = user["contributionsCollection"]["contributionCalendar"]
+    cal, total_repos, total_stars = fetch_github_data()
     total_contribs = cal["totalContributions"]
-    total_repos = user["repositories"]["totalCount"]
-    total_stars = sum(n["stargazerCount"] for n in user["repositories"]["nodes"])
 
     grid_svg = render_occupancy_grid(cal["weeks"], total_contribs, total_stars, total_repos)
     header_svg = render_header(total_contribs, total_stars, total_repos)
@@ -194,6 +245,12 @@ def main():
         f.write(grid_svg)
     with open("assets/header.svg", "w", encoding="utf-8") as f:
         f.write(header_svg)
+
+    token_mode = "PROFILE_TOKEN" if PROFILE_TOKEN else "GITHUB_TOKEN (public repos only)"
+    print(
+        f"[{token_mode}] Synced telemetry -> 1Y_CONTRIBS={total_contribs}, "
+        f"REPOS={total_repos}, STARS={total_stars}"
+    )
 
 
 if __name__ == "__main__":
